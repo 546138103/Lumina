@@ -68,8 +68,22 @@ def calls(ws, items, acknowledgements):
     send(ws, "conversation.item.create", items=results)
 
 
+def realtime_key():
+    name = "DOUBAO_REALTIME_API_KEY"
+    key = os.getenv(name, "").strip()
+    if key or sys.platform != "win32":
+        return key
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as environment:
+            value, _ = winreg.QueryValueEx(environment, name)
+            return value.strip() if isinstance(value, str) else ""
+    except FileNotFoundError:
+        return ""
+
+
 def run():
-    key = os.getenv("DOUBAO_REALTIME_API_KEY")
+    key = realtime_key()
     if not key:
         raise RuntimeError("请设置 DOUBAO_REALTIME_API_KEY 后重新启动 Unity")
     import sounddevice as sd
