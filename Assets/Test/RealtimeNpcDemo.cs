@@ -15,6 +15,7 @@ public sealed class RealtimeNpcDemo : MonoBehaviour
     private readonly Dictionary<string, Transform> actors = new Dictionary<string, Transform>();
     private Process bridge;
     private AudioSource source;
+    private AudioSource lineSource;
     private AudioClip stream;
     private string speaker = "小禾";
     private string status = "准备就绪";
@@ -37,6 +38,9 @@ public sealed class RealtimeNpcDemo : MonoBehaviour
         source = emitter.AddComponent<AudioSource>();
         source.spatialBlend = 1;
         source.minDistance = 4;
+        lineSource = emitter.AddComponent<AudioSource>();
+        lineSource.spatialBlend = source.spatialBlend;
+        lineSource.minDistance = source.minDistance;
         source.loop = true;
         stream = AudioClip.Create("NPC voice", 24000, 1, 24000, true, ReadSamples);
         source.clip = stream;
@@ -99,6 +103,15 @@ public sealed class RealtimeNpcDemo : MonoBehaviour
                         spokenUntil = Time.unscaledTime + samples.Count / 24000f;
                     }
                     break;
+                case "line":
+                    byte[] bytes = Convert.FromBase64String(packet.value);
+                    float[] lineSamples = new float[bytes.Length / 2];
+                    for (int i = 0; i < lineSamples.Length; i++)
+                        lineSamples[i] = BitConverter.ToInt16(bytes, i * 2) / 32768f;
+                    lineSource.clip = AudioClip.Create(speaker, lineSamples.Length, 1, 24000, false);
+                    lineSource.clip.SetData(lineSamples, 0);
+                    lineSource.Play();
+                    break;
                 case "clear":
                     lock (samples) samples.Clear();
                     spokenUntil = 0;
@@ -106,7 +119,14 @@ public sealed class RealtimeNpcDemo : MonoBehaviour
                 default: status = packet.value; break;
             }
         }
-        float bounce = Time.unscaledTime < spokenUntil ? Mathf.Abs(Mathf.Sin(Time.unscaledTime * 10)) * .09f : 0;
+        if (lineSource.clip != null && !lineSource.isPlaying)
+        {
+            Destroy(lineSource.clip);
+            lineSource.clip = null;
+            if (bridge != null && !bridge.HasExited) bridge.StandardInput.WriteLine("played");
+        }
+        bool speaking = lineSource.isPlaying || Time.unscaledTime < spokenUntil;
+        float bounce = speaking ? Mathf.Abs(Mathf.Sin(Time.unscaledTime * 10)) * .09f : 0;
         actors[speaker].localScale = Vector3.one + Vector3.up * bounce;
     }
 
@@ -132,5 +152,6 @@ public sealed class RealtimeNpcDemo : MonoBehaviour
             bridge.Dispose();
         }
         if (stream != null) Destroy(stream);
+        if (lineSource != null && lineSource.clip != null) Destroy(lineSource.clip);
     }
 }
