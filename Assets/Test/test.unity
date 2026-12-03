@@ -738,6 +738,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1815500392}
   - component: {fileID: 1815500391}
+  - component: {fileID: 1815500393}
   m_Layer: 0
   m_Name: test
   m_TagString: Untagged
@@ -745,6 +746,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1815500393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1815500390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 988e6f4719704b2ca20ed3a1d232e053, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  python: py
 --- !u!114 &1815500391
 MonoBehaviour:
   m_ObjectHideFlags: 0
